@@ -1,11 +1,17 @@
 ﻿import { gsap } from "gsap";
 import { el } from "../lib/dom.js";
 
-export function envelope(onOpen) {
+const OPEN_COOKIE = "wedding_envelope_opened=1";
+
+function setOpenCookie() {
+  document.cookie = `${OPEN_COOKIE}; path=/; max-age=31536000; SameSite=Lax`;
+}
+
+export function envelope(onOpen, options = {}) {
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const initiallyOpen = options.initiallyOpen === true;
   let revealed = false;
   let ticking = false;
-  let lastProgress = 0;
 
   const video = el("video", {
     class: "envelope-video__media",
@@ -32,6 +38,7 @@ export function envelope(onOpen) {
         event.preventDefault();
         if (wrapper.dataset.opened === "true") return;
         wrapper.dataset.opened = "true";
+        setOpenCookie();
         video.currentTime = 0;
         video.play();
       }
@@ -54,7 +61,6 @@ export function envelope(onOpen) {
 
   const updateProgress = (progressValue) => {
     const progress = Math.min(1, Math.max(0, progressValue));
-    lastProgress = progress;
     if (!prefersReduced) {
       setProgress(progress.toFixed(4));
     }
@@ -101,9 +107,24 @@ export function envelope(onOpen) {
   video.addEventListener("ended", () => {
     wrapper.classList.add("ended");
     setProgress("1");
-    lastProgress = 1;
+    setOpenCookie();
     revealOnce();
   });
+
+  if (initiallyOpen) {
+    wrapper.dataset.opened = "true";
+    wrapper.classList.add("ended");
+    setProgress("1");
+    const freezeToLastFrame = () => {
+      if (!video.duration) return;
+      video.currentTime = Math.max(0, video.duration - 0.04);
+      video.pause();
+    };
+    video.addEventListener("loadedmetadata", freezeToLastFrame, { once: true });
+    if (video.readyState >= 1) {
+      freezeToLastFrame();
+    }
+  }
 
   return wrapper;
 }
