@@ -3,49 +3,44 @@ import { pageShell } from "../components/pageShell.js";
 
 export function detailsPage() {
   const content = el("div", { class: "page-content" }, [
-    el("h2", {}, "Dress code"),
+    el("h2", {}, "Cerimonia - Chiesa di San Raffaele"),
     el(
       "p",
       {},
-      "Elegante e soffice: tessuti leggeri, toni salvia, avorio e rosa cipria."
+      "Indirizzo: Via Agostino Codazzi 28, Rimini"
     ),
-    el("h2", {}, "Location"),
+    el("p", {}, "Inizio cerimonia: ore 16:00"),
+    el("div", { class: "map-embed" }, [
+      el("iframe", {
+        title: "Mappa Chiesa di San Raffaele",
+        src: "https://maps.google.com/maps?q=Via+Agostino+Codazzi+28,+Rimini&z=15&output=embed",
+        loading: "lazy",
+        referrerpolicy: "no-referrer-when-downgrade",
+        allowfullscreen: "allowfullscreen"
+      })
+    ]),
+    el("h2", {}, "Ricevimento - Villa Labor"),
     el(
       "p",
       {},
-      "Villa Labor, Rimini. Immersa nel verde, ci accogliera tra giardini botanici e luce dorata."
+      "Indirizzo: Madonna di Pugliano 44, Montecopiolo"
     ),
-    el("h2", {}, "Come arrivare"),
-    el(
-      "p",
-      {},
-      "Parcheggio disponibile in loco. Per chi arriva in treno, la stazione di Rimini e a circa 20 minuti."
-    ),
-    el("h2", {}, "Dove dormire"),
-    el(
-      "p",
-      {},
-      "Se desiderate fermarvi, suggeriamo piccoli relais in collina o hotel sul mare con navetta."
-    ),
-    el("h2", {}, "Regali"),
-    el(
-      "p",
-      {},
-      "Il regalo piu bello e la vostra presenza. Per chi desidera, sara disponibile una busta dedicata il giorno dell'evento."
-    ),
-    el("h2", {}, "Note"),
-    el(
-      "p",
-      {},
-      "La cerimonia iniziera puntuale alle 16:30. Arrivate con qualche minuto di anticipo per godervi l'accoglienza."
-    )
+    el("div", { class: "map-embed" }, [
+      el("iframe", {
+        title: "Mappa Villa Labor",
+        src: "https://maps.google.com/maps?q=Madonna+di+Pugliano+44,+Montecopiolo&z=15&output=embed",
+        loading: "lazy",
+        referrerpolicy: "no-referrer-when-downgrade",
+        allowfullscreen: "allowfullscreen"
+      })
+    ])
   ]);
 
   return pageShell({
-    title: "Dettagli del matrimonio",
-    subtitle: "Piccole indicazioni per vivere la giornata con leggerezza.",
-    heroSrc: "/assets/img/hero-1.jpg",
-    heroAlt: "Dettagli botanici",
+    title: "Dove e Quando",
+    subtitle: "Informazioni su cerimonia e ricevimento.",
+    heroSrc: "/assets/img/foto-labor.jpg",
+    heroAlt: "Villa Labor",
     content
   });
 }

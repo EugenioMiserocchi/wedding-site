@@ -9,6 +9,7 @@ import { faqPage } from "./pages/faq.js";
 
 const app = document.querySelector("#app");
 const page = document.body.dataset.page;
+const envelopeOpened = document.cookie.includes("wedding_envelope_opened=1");
 
 const routes = {
   home: homePage,
@@ -19,7 +20,7 @@ const routes = {
   faq: faqPage
 };
 
-if (page === "home") {
+if (page === "home" && !envelopeOpened) {
   document.body.classList.add("pre");
 } else {
   document.body.classList.add("site-open");

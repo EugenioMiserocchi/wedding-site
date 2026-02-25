@@ -1,97 +1,108 @@
-﻿import { el } from "../lib/dom.js";
-import { pageShell } from "../components/pageShell.js";
+﻿import { el } from '../lib/dom.js'
+import { pageShell } from '../components/pageShell.js'
 
 export function rsvpPage() {
-  const form = el("form", { class: "rsvp-form" });
+  const form = el('form', { class: 'rsvp-form' })
+  const status = el('p', { class: 'rsvp-status', role: 'status', 'aria-live': 'polite' })
+  const webAppUrl =
+    'https://script.google.com/macros/s/AKfycbzdLroxJVhjff4Kh_-PnHtm6Eiig97-3gZaj7FIZfHokdztrSowk64sndLTTnQzW-lF/exec'
 
   const field = (label, input) =>
-    el("label", { class: "field" }, [
-      el("span", { class: "field__label" }, label),
-      input
-    ]);
+    el('label', { class: 'field' }, [
+      el('span', { class: 'field__label' }, label),
+      input,
+    ])
 
-  const nameInput = el("input", {
-    type: "text",
-    name: "name",
-    required: "required",
-    placeholder: "Nome e cognome"
-  });
+  const nameInput = el('input', {
+    type: 'text',
+    name: 'name',
+    required: 'required',
+    placeholder: 'Nome e cognome',
+  })
 
-  const emailInput = el("input", {
-    type: "email",
-    name: "email",
-    required: "required",
-    placeholder: "nome@email.com"
-  });
+  const attendance = el('select', { name: 'attendance' }, [
+    el('option', { value: 'Si' }, 'Si'),
+    el('option', { value: 'No' }, 'No'),
+  ])
 
-  const attendance = el("select", { name: "attendance" }, [
-    el("option", { value: "" }, "Seleziona"),
-    el("option", { value: "Si" }, "Si, con piacere"),
-    el("option", { value: "No" }, "No, non potro"),
-    el("option", { value: "Forse" }, "Forse")
-  ]);
+  const guests = el('select', { name: 'guests' }, [
+    el('option', { value: '1' }, '1'),
+    el('option', { value: '2' }, '2'),
+    el('option', { value: '3' }, '3'),
+    el('option', { value: '4' }, '4+'),
+  ])
 
-  const guests = el("select", { name: "guests" }, [
-    el("option", { value: "1" }, "1"),
-    el("option", { value: "2" }, "2"),
-    el("option", { value: "3" }, "3"),
-    el("option", { value: "4" }, "4+")
-  ]);
+  const notes = el('textarea', {
+    name: 'notes',
+    rows: '4',
+    placeholder: 'Note, intolleranze, richieste speciali',
+  })
 
-  const notes = el("textarea", {
-    name: "notes",
-    rows: "4",
-    placeholder: "Note, intolleranze, richieste speciali"
-  });
-
-  const submit = el("button", { class: "btn", type: "submit" }, "Invia RSVP");
+  const submit = el('button', { class: 'btn', type: 'submit' }, 'Conferma')
 
   form.append(
-    field("Nome e cognome", nameInput),
-    field("Email", emailInput),
-    field("Parteciperai?", attendance),
-    field("Numero persone", guests),
-    field("Note", notes),
-    submit
-  );
+    field('Nome e cognome', nameInput),
+    field('Parteciperai?', attendance),
+    field('Numero persone', guests),
+    field('Note', notes),
+    submit,
+  )
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
     const data = {
       name: nameInput.value.trim(),
-      email: emailInput.value.trim(),
       attendance: attendance.value,
       guests: guests.value,
-      notes: notes.value.trim()
-    };
+      notes: notes.value.trim(),
+    }
+    const payload = new URLSearchParams({
+      NomeCognome: data.name,
+      Partecipazione: data.attendance || '',
+      Persone: data.guests || '',
+      Note: data.notes || '',
+      nome: data.name,
+      partecipa: data.attendance || '',
+      persone: data.guests || '',
+      note: data.notes || '',
+    })
 
-    const subject = encodeURIComponent("RSVP Alessia & Matteo");
-    const bodyLines = [
-      `Nome: ${data.name}`,
-      `Email: ${data.email}`,
-      `Parteciperai?: ${data.attendance || ""}`,
-      `Numero persone: ${data.guests || ""}`,
-      `Note: ${data.notes || ""}`
-    ];
-    const body = encodeURIComponent(bodyLines.join("\n"));
-    window.location.href = `mailto:rsvp@example.com?subject=${subject}&body=${body}`;
-  });
+    submit.disabled = true
+    status.textContent = 'Invio in corso...'
+    try {
+      await fetch(webAppUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        },
+        body: payload,
+        mode: 'no-cors',
+      })
+      status.textContent = 'Grazie! Conferma inviata correttamente.'
+      form.reset()
+    } catch (error) {
+      status.textContent = 'Errore durante l’invio. Riprova tra poco.'
+    } finally {
+      submit.disabled = false
+    }
+  })
 
-  const content = el("div", { class: "page-content" }, [
+  const content = el('div', { class: 'page-content' }, [
     el(
-      "p",
+      'p',
       {},
-      "Confermate la vostra presenza compilando il modulo. Si aprira una email precompilata."
+      'Confermate la vostra presenza compilando il modulo.',
     ),
-    form
-  ]);
+    form,
+    status,
+  ])
 
   return pageShell({
-    title: "RSVP",
-    subtitle: "Una conferma dolce ci aiuta a prenderci cura di voi.",
-    heroSrc: "/assets/img/hero-2.jpg",
-    heroAlt: "Invito",
+    title: 'Partecipazione',
+    subtitle: 'Una conferma dolce ci aiuta a prenderci cura di voi.',
+    heroSrc: '/assets/img/foto-matrimonio_3.jpg',
+    heroAlt: 'Invito',
     content,
-    kicker: "Risposta gradita"
-  });
+    kicker: 'Risposta gradita',
+  })
 }
